@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pipo na Montanha</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">Pipo na Montanha</div>
+    <div class="top-actions">
+      <button class="ghost" id="soundBtn" type="button" aria-pressed="true">Som: ligado</button>
+      <button class="ghost" id="menuBtn" type="button" hidden>Menu</button>
+    </div>
+  </header>
+
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 400 260" role="img" aria-label="Pipo, um bichinho laranja, subindo uma montanha em direção à bandeira no cume">
+      <circle class="sun" cx="62" cy="52" r="20"/>
+      <g class="cloud"><ellipse cx="170" cy="46" rx="26" ry="9"/><ellipse cx="190" cy="40" rx="18" ry="9"/></g>
+      <g class="cloud c2"><ellipse cx="260" cy="86" rx="22" ry="7"/><ellipse cx="276" cy="81" rx="14" ry="7"/></g>
+      <polygon class="far" points="0,260 0,170 50,120 100,170 150,110 215,190 215,260"/>
+      <polygon class="near" points="0,260 0,244 30,236 75,214 120,196 165,170 205,152 245,124 280,104 312,78 340,56 362,84 400,150 400,260"/>
+      <polygon class="snow" points="312,78 340,56 362,84 350,89 340,79 330,91 322,81"/>
+      <polyline class="near-edge" points="0,244 30,236 75,214 120,196 165,170 205,152 245,124 280,104 312,78 340,56 362,84 400,150"/>
+      <polyline class="trail" points="30,236 75,214 120,196 165,170 205,152 245,124 280,104 312,78 340,56" transform="translate(0 6)"/>
+      <g id="stones"></g>
+      <g id="flagG">
+        <line class="pole" x1="340" y1="56" x2="340" y2="26"/>
+        <path class="flag" d="M340 26 L360 32 L340 39 Z"/>
+      </g>
+      <g id="fx"></g>
+      <g class="pipo mood-" id="pipo" style="transform: translate(30px, 236px)">
+        <g id="pipoBody">
+          <ellipse class="pack" cx="-12" cy="-14" rx="5" ry="8"/>
+          <ellipse class="feet" cx="-6" cy="-2" rx="5" ry="3"/>
+          <ellipse class="feet" cx="6" cy="-2" rx="5" ry="3"/>
+          <ellipse class="pipo-fill" cx="0" cy="-16" rx="13" ry="14"/>
+          <path class="hat" d="M-9 -26 Q0 -42 9 -26 Z"/>
+          <circle class="eye" cx="-5" cy="-19" r="3.4"/>
+          <circle class="eye" cx="5" cy="-19" r="3.4"/>
+          <circle class="pupil" cx="-4.6" cy="-18.8" r="1.7"/>
+          <circle class="pupil" cx="5.4" cy="-18.8" r="1.7"/>
+          <path class="mouth m-smile" d="M-4 -10 Q0 -6 4 -10"/>
+          <path class="mouth m-happy" d="M-5 -11 Q0 -3 5 -11 Z"/>
+          <path class="mouth m-sad" d="M-4 -8 Q0 -12 4 -8"/>
+        </g>
+      </g>
+    </svg>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <main>
+    <!-- MENU -->
+    <section class="panel" id="screen-menu">
+      <div class="group">
+        <h1>Ajude o Pipo a chegar ao cume</h1>
+        <p class="muted">Cada resposta certa leva o Pipo um passo para cima. Errou? Ele escorrega e perde um coração.</p>
+      </div>
+      <div class="group">
+        <span class="label" id="lblMode">O que vamos treinar?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="lblMode" id="modeChips">
+          <button type="button" class="chip" role="radio" aria-checked="true" data-mode="mix"><span class="sym">+ − × ÷</span>Mistura</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-mode="add"><span class="sym">+</span>Adição</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-mode="sub"><span class="sym">−</span>Subtração</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-mode="mul"><span class="sym">×</span>Multiplicação</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-mode="div"><span class="sym">÷</span>Divisão</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="label" id="lblLvl">Nível para começar</span>
+        <div class="lvls" role="radiogroup" aria-labelledby="lblLvl" id="lvlChips">
+          <button type="button" class="lvl" role="radio" aria-checked="true" data-lvl="1">1<small>Iniciante</small></button>
+          <button type="button" class="lvl" role="radio" aria-checked="false" data-lvl="2">2<small>Fácil</small></button>
+          <button type="button" class="lvl" role="radio" aria-checked="false" data-lvl="3">3<small>Médio</small></button>
+          <button type="button" class="lvl" role="radio" aria-checked="false" data-lvl="4">4<small>Desafio</small></button>
+        </div>
+        <p class="muted" style="font-size:14px">O jogo ajusta o nível sozinho conforme você acerta ou erra.</p>
+      </div>
+      <button class="primary" id="startBtn" type="button">Começar a subida</button>
+      <ul class="how">
+        <li>Acertou 3 seguidas? O nível sobe e as contas ficam mais difíceis.</li>
+        <li>Responder rápido rende pontos extras.</li>
+        <li>Chegou ao passo 8? Pipo planta a bandeira e você ganha estrelas.</li>
+      </ul>
+      <p class="muted center" id="bestTxt" style="font-size:14px"></p>
+    </section>
+
+    <!-- JOGO -->
+    <section id="screen-play" hidden style="display:grid; gap:14px">
+      <div class="hud">
+        <div class="stat"><span class="label">Pontos</span><span class="val" id="score">0</span></div>
+        <div class="stat"><span class="label">Nível</span><span class="val" id="lvl">1</span></div>
+        <div class="stat"><span class="label">Sequência</span><span class="val" id="streak">0</span></div>
+        <div class="stat"><span class="label">Vidas</span><span class="hearts" id="hearts" aria-live="polite"></span></div>
+      </div>
+      <div class="stepline">
+        <span id="stepTxt">Passo 0 de 8 · Montanha 1</span>
+        <div class="bar"><i id="stepBar"></i></div>
+      </div>
+      <div class="qcard">
+        <div class="opname" id="opName">Adição</div>
+        <div class="eq" id="eq">7 + 8 = ?</div>
+        <div class="timer"><span>Bônus de velocidade</span><div class="bar"><i id="timerBar"></i></div></div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <button class="primary" id="nextBtn" type="button" hidden>Continuar</button>
+      </div>
+    </section>
+
+    <!-- CUME -->
+    <section class="panel" id="screen-summit" hidden>
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <h2 class="center" id="summitTitle">Cume conquistado!</h2>
+      <div class="big" id="summitScore">0</div>
+      <p class="muted center" id="summitInfo"></p>
+      <div class="actions">
+        <button class="primary" id="nextMtnBtn" type="button">Próxima montanha</button>
+        <button class="secondary" id="summitMenuBtn" type="button">Voltar ao menu</button>
+      </div>
+    </section>
+
+    <!-- FIM -->
+    <section class="panel" id="screen-over" hidden>
+      <h2 class="center">Pipo escorregou!</h2>
+      <p class="muted center" id="overMsg"></p>
+      <div class="big" id="overScore">0</div>
+      <div class="rows" id="accRows"></div>
+      <div class="group" id="missBox">
+        <span class="label">Para rever</span>
+        <ul class="miss" id="missList"></ul>
+      </div>
+      <div class="actions">
+        <button class="primary" id="againBtn" type="button">Tentar de novo</button>
+        <button class="secondary" id="overMenuBtn" type="button">Voltar ao menu</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
